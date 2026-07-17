@@ -1,0 +1,42 @@
+# Additive Mayhem cargo-fuzz crate (libfuzzer-sys). Leaves the upstream fuzz/ crate
+# untouched. Replaces the upstream honggfuzz harness with a libFuzzer target so
+# Mayhem drives it directly, and drops the C `librsync` differential-oracle git
+# dependency to keep the commit image self-contained / air-gapped.
+[package]
+name = "fast-rsync-mayhem-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2018"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+
+[dependencies.fast_rsync]
+path = "../.."
+
+# Keep this crate OUT of the repo-root workspace (fast_rsync is a plain package, but
+# be explicit so cargo-fuzz treats mayhem/fuzz as its own workspace root).
+[workspace]
+
+[[bin]]
+name = "librsync"
+path = "fuzz_targets/librsync.rs"
+test = false
+doc = false
+
+# The behavioral oracle that mayhem/test.sh runs. It is NOT a fuzz target (it has a
+# plain main(), no fuzz_target!, and is not under fuzz_targets/, which is where
+# build.sh and the Mayhemfile look for targets). It lives in THIS crate so that
+# build.sh can compile it with `cargo fuzz build ... oracle`: the oracle then links
+# the very same fast_rsync library artifact as the graded fuzz binary, built from the
+# same Cargo.lock with the same cfg set (fuzzing, debug_assertions, sanitize) and the
+# same compile-time environment. A separately configured oracle build let a patch
+# neuter the library only inside the fuzz binary while the oracle kept passing (#1122).
+[[bin]]
+name = "oracle"
+path = "oracle/main.rs"
+test = false
+doc = false

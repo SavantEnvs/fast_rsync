@@ -1,0 +1,9 @@
+# Mayhem target for fast_rsync. libFuzzer binary built by mayhem/build.sh from the
+# additive mayhem/fuzz/ cargo-fuzz crate. Preserves the original target name
+# ("librsync") from the upstream honggfuzz Mayhemfile.
+project: savantenvs/fast_rsync
+target: librsync
+
+cmds:
+  - cmd: /mayhem/librsync
+    libfuzzer: true
